@@ -346,7 +346,9 @@ resource "logicmonitor_datasource" "script" {
   use_wild_value_as_uuid = true
   eri_discovery_interval = -1
   collector_attribute {
-    name          = "batchscript"
+    name = "batchscript"
+  }
+  collector_script {
     script_type   = "embed"
     groovy_script = "println \"a.value=1\"\nreturn 0\n"
   }
