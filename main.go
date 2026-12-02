@@ -1,36 +1,25 @@
 package main
 
 import (
-	"context"
 	"flag"
 	"log"
-	"terraform-provider-logicmonitor/logicmonitor"
 
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/plugin"
+	"github.com/Scholdan/terraform-provider-logicmonitor/internal/provider"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6/tf6server"
 )
 
+var version = "dev" // set by goreleaser
+
 func main() {
-	//time.Sleep(20 * time.Second) // for debugging
-
-	var debugMode bool
-
-	flag.BoolVar(&debugMode, "debug", false, "set to true to run the provider with support for debuggers like delve")
+	var debug bool
+	flag.BoolVar(&debug, "debug", false, "run the provider with support for debuggers like delve")
 	flag.Parse()
 
-	opts := &plugin.ServeOpts{
-		ProviderFunc: func() *schema.Provider {
-			return logicmonitor.Provider()
-		},
+	var opts []tf6server.ServeOpt
+	if debug {
+		opts = append(opts, tf6server.WithManagedDebug())
 	}
-
-	if debugMode {
-		err := plugin.Debug(context.Background(), "registry.terraform.io/logicmonitor/logicmonitor", opts)
-		if err != nil {
-			log.Fatal(err.Error())
-		}
-		return
+	if err := tf6server.Serve("registry.terraform.io/scholdan/logicmonitor", provider.Server(version), opts...); err != nil {
+		log.Fatal(err)
 	}
-
-	plugin.Serve(opts)
 }
