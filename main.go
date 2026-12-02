@@ -4,8 +4,8 @@ import (
 	"flag"
 	"log"
 
-	"terraform-provider-logicmonitor/internal/provider"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6/tf6server"
+	"terraform-provider-logicmonitor/internal/provider"
 )
 
 var version = "dev" // set by goreleaser
