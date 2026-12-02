@@ -24,6 +24,7 @@ type providerModel struct {
 	BearerToken types.String `tfsdk:"bearer_token"`
 	APIID       types.String `tfsdk:"api_id"`
 	APIKey      types.String `tfsdk:"api_key"`
+	BulkRes     types.Bool   `tfsdk:"bulk_resource"` // SDKv2 resources only
 }
 
 func (p *lmProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -32,12 +33,14 @@ func (p *lmProvider) Metadata(_ context.Context, _ provider.MetadataRequest, res
 }
 
 func (p *lmProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
+	// identical to the SDKv2 provider's schema (logicmonitor/provider.go): terraform-plugin-mux requires it
 	resp.Schema = schema.Schema{Attributes: map[string]schema.Attribute{
-		"company":      schema.StringAttribute{Optional: true, Description: "Portal name, the <company> in <company>.logicmonitor.com (or LM_COMPANY)."},
-		"domain":       schema.StringAttribute{Optional: true, Description: "Portal domain, default logicmonitor.com."},
-		"bearer_token": schema.StringAttribute{Optional: true, Sensitive: true, Description: "API bearer token (or LM_BEARER_TOKEN). Wins over api_id/api_key."},
-		"api_id":       schema.StringAttribute{Optional: true, Description: "LMv1 access id (or LM_API_ID)."},
-		"api_key":      schema.StringAttribute{Optional: true, Sensitive: true, Description: "LMv1 access key (or LM_API_KEY)."},
+		"api_id":        schema.StringAttribute{Optional: true, Description: "LMv1 access id; required together with api_key unless bearer_token is set"},
+		"api_key":       schema.StringAttribute{Optional: true, Sensitive: true},
+		"bearer_token":  schema.StringAttribute{Optional: true, Sensitive: true, Description: "LogicMonitor API bearer token; used instead of api_id/api_key when set"},
+		"domain":        schema.StringAttribute{Optional: true},
+		"company":       schema.StringAttribute{Required: true},
+		"bulk_resource": schema.BoolAttribute{Optional: true, Description: "true if going for bulk resource, default is false"},
 	}}
 }
 

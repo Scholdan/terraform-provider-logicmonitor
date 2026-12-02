@@ -47,3 +47,19 @@ func TestGenerateResourceConfigIsLean(t *testing.T) {
 		}
 	}
 }
+
+// The muxed server accepts both provider schemas and serves every resource and data source once.
+func TestServerServesEverything(t *testing.T) {
+	resp, err := Server("test")().GetProviderSchema(context.Background(), &tfprotov6.GetProviderSchemaRequest{})
+	if err != nil || len(resp.Diagnostics) > 0 {
+		t.Fatalf("%v %v", err, resp.Diagnostics[0])
+	}
+	if len(resp.ResourceSchemas) != 22 || len(resp.DataSourceSchemas) != 37 {
+		t.Errorf("%d resources, %d data sources", len(resp.ResourceSchemas), len(resp.DataSourceSchemas))
+	}
+	for _, r := range []string{"logicmonitor_datasource", "logicmonitor_eventsource", "logicmonitor_dashboard", "logicmonitor_alert_rule"} {
+		if resp.ResourceSchemas[r] == nil {
+			t.Errorf("missing %s", r)
+		}
+	}
+}

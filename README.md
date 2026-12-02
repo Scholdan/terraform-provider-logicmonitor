@@ -1,9 +1,10 @@
 # terraform-provider-logicmonitor (scholdan/logicmonitor)
 
-A small Terraform provider for LogicMonitor modules, published as
-[`scholdan/logicmonitor`](https://registry.terraform.io/providers/Scholdan/logicmonitor). v3 is a rewrite on the
-Terraform Plugin Framework (protocol 6) of the fork of `logicmonitor/logicmonitor`; v2 (SDKv2, branch
-`datasource-lossless`) has every upstream resource, v3 only these:
+LogicMonitor's Terraform provider (`logicmonitor/logicmonitor`) with our changes, published as
+[`scholdan/logicmonitor`](https://registry.terraform.io/providers/Scholdan/logicmonitor). It has every upstream resource
+and data source (docs in `website/docs`). These five are rewritten on the Terraform Plugin Framework
+(`internal/provider`); the rest is the upstream SDKv2 code (`logicmonitor/`), served from the same binary through
+terraform-plugin-mux (protocol 6):
 
 | Resource | Import id |
 | --- | --- |
@@ -13,7 +14,8 @@ Terraform Plugin Framework (protocol 6) of the fork of `logicmonitor/logicmonito
 | `logicmonitor_propertysource` | propertysource id |
 | `logicmonitor_eventsource` | eventsource id |
 
-Resource types, attribute names and state are the same as in v2, so v2 state loads unchanged.
+Resource types, attribute names and state are the same as in v2 (branch `datasource-lossless`), so v2 state loads
+unchanged. For the five:
 
 - Optional attributes can be left out: an omitted attribute is its empty value (`""`, `0`, `false`, `[]`), or keeps
   what LogicMonitor set where LogicMonitor has a default. `terraform plan -generate-config-out` writes only the
@@ -25,7 +27,7 @@ Resource types, attribute names and state are the same as in v2, so v2 state loa
 
 ```hcl
 provider "logicmonitor" {
-  company      = "mycompany"   # or LM_COMPANY
+  company      = "mycompany"
   bearer_token = var.lm_token  # or LM_BEARER_TOKEN; or api_id/api_key (LM_API_ID/LM_API_KEY) for LMv1
 }
 ```
@@ -35,7 +37,7 @@ provider "logicmonitor" {
 ## Develop
 
 ```bash
-go test ./...                       # unit tests
+go test ./...                       # unit tests (both parts)
 TF_ACC=1 LM_ACC_COMPANY=<sandbox> LM_BEARER_TOKEN=... go test ./internal/provider -run TestAcc -v   # creates and deletes ZZ_tf_acc_* modules
 go build -o ~/bin/tf-dev/terraform-provider-logicmonitor .
 ```

@@ -1,0 +1,94 @@
+<% wrap_layout :inner do %>
+    <% content_for :sidebar do %>
+        <div class="docs-sidebar hidden-print affix-top" role="complementary">
+            <ul class="nav docs-sidenav">
+                <li<%= sidebar_current("docs-home") %>>
+                    <a href="/docs/providers/index.html">All Providers</a>
+                </li>
+
+                <li<%= sidebar_current("docs-logicmonitor-index") %>>
+                    <a href="/docs/providers/logicmonitor/index.html">LogicMonitor Provider</a>
+                </li>
+                
+                <li<%= sidebar_current("docs-logicmonitor-resource") %>>
+                    <a href="#">Resources</a>
+                    <ul class="nav nav-visible">
+                        <li<%= sidebar_current("docs-logicmonitor-resource-action-chain") %>>
+                            <a href="/docs/providers/logicmonitor/r/action_chain.html">logicmonitor_action_chain</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-action-rule") %>>
+                            <a href="/docs/providers/logicmonitor/r/action_rule.html">logicmonitor_action_rule</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-alert-rule") %>>
+                            <a href="/docs/providers/logicmonitor/r/alert_rule.html">logicmonitor_alert_rule</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-collector") %>>
+                            <a href="/docs/providers/logicmonitor/r/collector.html">logicmonitor_collector</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-collector-group") %>>
+                            <a href="/docs/providers/logicmonitor/r/collector_group.html">logicmonitor_collector_group</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-dashboard") %>>
+                            <a href="/docs/providers/logicmonitor/r/dashboard.html">logicmonitor_dashboard</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-dashboard-group") %>>
+                            <a href="/docs/providers/logicmonitor/r/dashboard_group.html">logicmonitor_dashboard_group</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-datasource") %>>
+                            <a href="/docs/providers/logicmonitor/r/datasource.html">logicmonitor_datasource</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-datasource-graph") %>>
+                            <a href="/docs/providers/logicmonitor/r/datasource_graph.html">logicmonitor_datasource_graph</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-device") %>>
+                            <a href="/docs/providers/logicmonitor/r/device.html">logicmonitor_device</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-device-group") %>>
+                            <a href="/docs/providers/logicmonitor/r/device_group.html">logicmonitor_device_group</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-device-group-cluster-alert-conf") %>>
+                            <a href="/docs/providers/logicmonitor/r/device_group_cluster_alert_conf.html">logicmonitor_device_group_cluster_alert_conf</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-escalation-chain") %>>
+                            <a href="/docs/providers/logicmonitor/r/escalation_chain.html">logicmonitor_escalation_chain</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-eventsource") %>>
+                            <a href="/docs/providers/logicmonitor/r/eventsource.html">logicmonitor_eventsource</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-propertysource") %>>
+                            <a href="/docs/providers/logicmonitor/r/propertysource.html">logicmonitor_propertysource</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-report-group") %>>
+                            <a href="/docs/providers/logicmonitor/r/report_group.html">logicmonitor_report_group</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-role") %>>
+                            <a href="/docs/providers/logicmonitor/r/role.html">logicmonitor_role</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-sdt") %>>
+                            <a href="/docs/providers/logicmonitor/r/sdt.html">logicmonitor_sdt</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-website") %>>
+                            <a href="/docs/providers/logicmonitor/r/website.html">logicmonitor_website</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-website-group") %>>
+                            <a href="/docs/providers/logicmonitor/r/website_group.html">logicmonitor_website_group</a>
+                        </li>
+                        <li<%= sidebar_current("docs-logicmonitor-resource-widget") %>>
+                            <a href="/docs/providers/logicmonitor/r/widget.html">logicmonitor_widget</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li<%= sidebar_current("docs-logicmonitor-datasource") %>>
+                    <a href="#">Data Sources</a>
+                    <ul class="nav nav-visible">
+                        <li<%= sidebar_current("docs-logicmonitor-datasource-data-resource-aws-external-id") %>>
+                            <a href="/docs/providers/logicmonitor/d/data_resource_aws_external_id.html">logicmonitor_data_resource_aws_external_id</a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    <% end %>
+    <%= yield %>
+<% end %>

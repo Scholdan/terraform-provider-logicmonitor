@@ -4,7 +4,7 @@ import (
 	"flag"
 	"log"
 
-	"github.com/Scholdan/terraform-provider-logicmonitor/internal/provider"
+	"terraform-provider-logicmonitor/internal/provider"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6/tf6server"
 )
 
