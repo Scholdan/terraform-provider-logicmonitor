@@ -32,6 +32,9 @@ provider "logicmonitor" {
 }
 ```
 
+`LM_CHANGE_REASON` is sent with every DataSource update and shows in its Local History (instead of "Updated directly
+by User").
+
 `TF_LOG=DEBUG` logs every API request (method, URL, status, body; never headers).
 
 ## Develop

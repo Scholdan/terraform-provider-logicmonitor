@@ -14,6 +14,7 @@ import (
 	"log"
 	"math/rand"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -25,6 +26,7 @@ type client struct {
 	bearer    string
 	accessID  string
 	accessKey string
+	reason    string // LM_CHANGE_REASON: sent as ?reason= on DataSource updates, shown in its Local History
 	http      *http.Client
 }
 
@@ -50,6 +52,7 @@ func newClient(company, domain, bearer, accessID, accessKey, version string) *cl
 		bearer:    bearer,
 		accessID:  accessID,
 		accessKey: accessKey,
+		reason:    os.Getenv("LM_CHANGE_REASON"),
 		http: &http.Client{Transport: &retryTransport{
 			next:       &debugTransport{next: http.DefaultTransport},
 			userAgent:  "logicmonitor-terraform-provider/v" + version,

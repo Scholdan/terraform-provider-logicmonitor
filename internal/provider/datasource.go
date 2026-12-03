@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"reflect"
 	"sort"
 
@@ -403,7 +404,11 @@ func (r *datasourceResource) Update(ctx context.Context, req resource.UpdateRequ
 			keepDataPointIDs(dps, current)
 			patch["dataPoints"] = dps
 		}
-		if err := r.c.do(ctx, http.MethodPatch, "/setting/datasources/"+id, patch, &a); err != nil {
+		p := "/setting/datasources/" + id
+		if r.c.reason != "" {
+			p += "?reason=" + url.QueryEscape(r.c.reason)
+		}
+		if err := r.c.do(ctx, http.MethodPatch, p, patch, &a); err != nil {
 			resp.Diagnostics.AddError("Updating datasource", fmt.Sprintf("PATCH %s: %s", sortedKeys(patch), err))
 			return
 		}
