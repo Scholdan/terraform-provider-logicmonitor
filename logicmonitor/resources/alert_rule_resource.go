@@ -250,7 +250,7 @@ func updateAlertRuleById(ctx context.Context, d *schema.ResourceData, m interfac
 	d.Partial(true)
 
 	model := schemata.AlertRuleModel(d)
-	params := alert_rule.NewUpdateAlertRuleByIDParams()
+	params := alert_rule.NewPatchAlertRuleByIDParams()
 
 	params.SetBody(model)
 
@@ -278,8 +278,8 @@ func updateAlertRuleById(ctx context.Context, d *schema.ResourceData, m interfac
 
 	client := m.(*client.LogicMonitorRESTAPI)
 
-	// makes a bulk update for all properties that were changed
-	resp, err := client.AlertRule.UpdateAlertRuleByID(params)
+	// PATCH, not PUT: fields this resource does not model (logPartition, attributeFilters, isSamlRole, ...) stay as they are
+	resp, err := client.AlertRule.PatchAlertRuleByID(params)
 	log.Printf("[TRACE] response: %v", resp)
 	if err != nil {
 		if utils.IsNotFoundError(err) {

@@ -39,14 +39,6 @@ func AlertRuleSchema() map[string]*schema.Schema {
 			Required: true,
 		},
 		
-		"escalating_chain": {
-			Type: schema.TypeMap, //GoType: interface{}
-			Elem: &schema.Schema{
-				Type: schema.TypeString,
-			},
-			Computed: true,
-		},
-		
 		"escalating_chain_id": {
 			Type: schema.TypeInt,
 			Required: true,

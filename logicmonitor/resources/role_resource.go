@@ -250,7 +250,7 @@ func updateRoleById(ctx context.Context, d *schema.ResourceData, m interface{}) 
 	d.Partial(true)
 
 	model := schemata.RoleModel(d)
-	params := role.NewUpdateRoleByIDParams()
+	params := role.NewPatchRoleByIDParams()
 
 	params.SetBody(model)
 
@@ -278,8 +278,8 @@ func updateRoleById(ctx context.Context, d *schema.ResourceData, m interface{}) 
 
 	client := m.(*client.LogicMonitorRESTAPI)
 
-	// makes a bulk update for all properties that were changed
-	resp, err := client.Role.UpdateRoleByID(params)
+	// PATCH, not PUT: fields this resource does not model (logPartition, attributeFilters, isSamlRole, ...) stay as they are
+	resp, err := client.Role.PatchRoleByID(params)
 	log.Printf("[TRACE] response: %v", resp)
 	if err != nil {
 		if utils.IsNotFoundError(err) {
