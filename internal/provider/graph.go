@@ -2,6 +2,7 @@ package provider
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"maps"
 	"math"
@@ -291,20 +292,62 @@ func (r *graphResource) path(g graph) string {
 
 // dataPointIDs maps the datasource's datapoint names to ids.
 func (r *graphResource) dataPointIDs(ctx context.Context, dsID string) (map[string]float64, error) {
-	var ds struct {
-		DataPoints []struct {
-			ID   float64 `json:"id"`
-			Name string  `json:"name"`
-		} `json:"dataPoints"`
-	}
-	if err := r.c.do(ctx, http.MethodGet, "/setting/datasources/"+dsID+"?fields=dataPoints", nil, &ds); err != nil {
+	v, err := r.c.cached(dsID, func() (any, error) {
+		var ds struct {
+			DataPoints []struct {
+				ID   float64 `json:"id"`
+				Name string  `json:"name"`
+			} `json:"dataPoints"`
+		}
+		if err := r.c.do(ctx, http.MethodGet, "/setting/datasources/"+dsID+"?fields=dataPoints", nil, &ds); err != nil {
+			return nil, err
+		}
+		ids := map[string]float64{}
+		for _, dp := range ds.DataPoints {
+			ids[dp.Name] = dp.ID
+		}
+		return ids, nil
+	})
+	if err != nil {
 		return nil, err
 	}
-	ids := map[string]float64{}
-	for _, dp := range ds.DataPoints {
-		ids[dp.Name] = dp.ID
+	return v.(map[string]float64), nil
+}
+
+// get reads the graph from one list call per datasource (LogicMonitor allows 500 GETs a minute per endpoint, fewer
+// than our graphs), or on its own when the list does not have it.
+func (r *graphResource) get(ctx context.Context, g graph, out *graphAPI) error {
+	list := fmt.Sprintf("/setting/datasources/%s/%s", g.DatasourceID.ValueString(), r.kind())
+	v, err := r.c.cached(strings.TrimPrefix(list, "/setting/datasources/"), func() (any, error) {
+		var page struct {
+			Total int               `json:"total"`
+			Items []json.RawMessage `json:"items"`
+		}
+		if err := r.c.do(ctx, http.MethodGet, list+"?size=1000", nil, &page); err != nil {
+			return nil, err
+		}
+		if len(page.Items) != page.Total {
+			return nil, fmt.Errorf("%s: %d of %d graphs listed", list, len(page.Items), page.Total)
+		}
+		byID := map[int64]json.RawMessage{}
+		for _, raw := range page.Items {
+			var item struct {
+				ID int64 `json:"id"`
+			}
+			if err := json.Unmarshal(raw, &item); err != nil {
+				return nil, err
+			}
+			byID[item.ID] = raw
+		}
+		return byID, nil
+	})
+	if err == nil {
+		id, _ := strconv.ParseInt(g.ID.ValueString(), 10, 64)
+		if raw, ok := v.(map[int64]json.RawMessage)[id]; ok {
+			return json.Unmarshal(raw, out)
+		}
 	}
-	return ids, nil
+	return r.c.do(ctx, http.MethodGet, r.path(g), nil, out)
 }
 
 // body is the full graph for POST/PUT: optional values only when set, graph datapoints with the id of the
@@ -544,7 +587,7 @@ func (r *graphResource) Read(ctx context.Context, req resource.ReadRequest, resp
 		return
 	}
 	var a graphAPI
-	err := r.c.do(ctx, http.MethodGet, r.path(g), nil, &a)
+	err := r.get(ctx, g, &a)
 	if isNotFound(err) {
 		resp.State.RemoveResource(ctx)
 		return

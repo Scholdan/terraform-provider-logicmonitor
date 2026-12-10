@@ -303,6 +303,11 @@ func (r *datasourceResource) get(ctx context.Context, id string) (*datasourceAPI
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return nil, nil, err
 	}
+	ids := make(map[string]float64, len(a.DataPoints))
+	for _, dp := range a.DataPoints {
+		ids[dp.Name] = float64(dp.ID)
+	}
+	r.c.store(id, ids)
 	return &a, m, nil
 }
 

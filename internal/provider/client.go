@@ -17,7 +17,10 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
+
+	"golang.org/x/sync/singleflight"
 )
 
 // client talks to the LogicMonitor REST API v3 (https://<company>.<domain>/santaba/rest).
@@ -28,6 +31,52 @@ type client struct {
 	accessKey string
 	reason    string // LM_CHANGE_REASON: sent as ?reason= on DataSource updates, shown in its Local History
 	http      *http.Client
+
+	// per Terraform run (one provider process), keyed by the path below /setting/datasources/: "<id>" holds a
+	// DataSource's datapoint ids, "<id>/graphs" and "<id>/ographs" its graphs by id. A write under a key drops it.
+	mu    sync.Mutex
+	cache map[string]any
+	loads singleflight.Group
+}
+
+// cached returns the value under key, loading it if absent; concurrent callers share one load.
+func (c *client) cached(key string, load func() (any, error)) (any, error) {
+	c.mu.Lock()
+	v, ok := c.cache[key]
+	c.mu.Unlock()
+	if ok {
+		return v, nil
+	}
+	v, err, _ := c.loads.Do(key, func() (any, error) {
+		v, err := load()
+		if err == nil {
+			c.store(key, v)
+		}
+		return v, err
+	})
+	return v, err
+}
+
+func (c *client) store(key string, v any) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.cache == nil {
+		c.cache = map[string]any{}
+	}
+	c.cache[key] = v
+}
+
+// forget drops the cache entry a write to path changes.
+func (c *client) forget(path string) {
+	rest, ok := strings.CutPrefix(path, "/setting/datasources/")
+	if !ok {
+		return
+	}
+	rest, _, _ = strings.Cut(rest, "?")
+	parts := strings.SplitN(rest, "/", 3)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	delete(c.cache, strings.Join(parts[:min(len(parts), 2)], "/"))
 }
 
 // apiError is a non-2xx response.
@@ -66,6 +115,9 @@ func newClient(company, domain, bearer, accessID, accessKey, version string) *cl
 // do sends body (nil for none) as JSON to path (relative to /santaba/rest, may carry a query string) and decodes
 // the response into out (nil to discard it).
 func (c *client) do(ctx context.Context, method, path string, body, out any) error {
+	if method != http.MethodGet {
+		defer c.forget(path)
+	}
 	var data []byte
 	if body != nil {
 		buf := new(bytes.Buffer)
