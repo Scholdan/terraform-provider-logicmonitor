@@ -54,10 +54,10 @@ func TestServerServesEverything(t *testing.T) {
 	if err != nil || len(resp.Diagnostics) > 0 {
 		t.Fatalf("%v %v", err, resp.Diagnostics[0])
 	}
-	if len(resp.ResourceSchemas) != 22 || len(resp.DataSourceSchemas) != 37 {
+	if len(resp.ResourceSchemas) != 23 || len(resp.DataSourceSchemas) != 37 {
 		t.Errorf("%d resources, %d data sources", len(resp.ResourceSchemas), len(resp.DataSourceSchemas))
 	}
-	for _, r := range []string{"logicmonitor_datasource", "logicmonitor_eventsource", "logicmonitor_dashboard", "logicmonitor_alert_rule"} {
+	for _, r := range []string{"logicmonitor_datasource", "logicmonitor_eventsource", "logicmonitor_dashboard", "logicmonitor_alert_rule", "logicmonitor_access_group"} {
 		if resp.ResourceSchemas[r] == nil {
 			t.Errorf("missing %s", r)
 		}

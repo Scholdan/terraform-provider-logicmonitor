@@ -22,14 +22,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// flatResource is a module whose attributes map one to one to top-level API fields: logicmonitor_propertysource and
-// logicmonitor_eventsource. Updates PATCH only the changed fields; the API keeps every field a PATCH does not name,
+// flatResource is an object whose attributes map one to one to top-level API fields: logicmonitor_propertysource,
+// logicmonitor_eventsource and logicmonitor_access_group. Updates PATCH only the changed fields; the API keeps every field a PATCH does not name,
 // so the fields this provider does not model survive.
 type flatResource struct {
 	withClient
 	typeName, apiPath string
 	fields            []field
 	filters           bool // EventSource filters
+	notModule         bool // no access_group_ids (the access group itself)
 }
 
 type field struct {
@@ -85,6 +86,14 @@ func newEventsource() resource.Resource {
 	)}
 }
 
+func newAccessGroup() resource.Resource {
+	return &flatResource{typeName: "_access_group", apiPath: "/setting/accessgroup", notModule: true, fields: []field{
+		{attr: "name", key: "name", kind: 's', required: true},
+		{attr: "description", key: "description", kind: 's'},
+		{attr: "tenant_id", key: "tenantId", kind: 's'},
+	}}
+}
+
 // moduleFields are common to PropertySources and EventSources.
 func moduleFields() []field {
 	return []field{
@@ -107,10 +116,10 @@ func (r *flatResource) Metadata(_ context.Context, req resource.MetadataRequest,
 }
 
 func (r *flatResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
-	attrs := map[string]schema.Attribute{
-		"id": idAttribute(),
-		"access_group_ids": schema.ListAttribute{ElementType: types.Int64Type, Optional: true, Computed: true,
-			PlanModifiers: []planmodifier.List{listplanmodifier.UseStateForUnknown()}},
+	attrs := map[string]schema.Attribute{"id": idAttribute()}
+	if !r.notModule {
+		attrs["access_group_ids"] = schema.ListAttribute{ElementType: types.Int64Type, Optional: true, Computed: true,
+			PlanModifiers: []planmodifier.List{listplanmodifier.UseStateForUnknown()}}
 	}
 	for _, f := range r.fields {
 		optional := !f.required
@@ -202,6 +211,9 @@ func (r *flatResource) body(ctx context.Context, plan, state getter, diags *diag
 		}
 		b[f.key] = x
 	}
+	if r.notModule {
+		return b
+	}
 	var pIDs, sIDs types.List
 	diags.Append(plan.GetAttribute(ctx, path.Root("access_group_ids"), &pIDs)...)
 	if state != nil {
@@ -263,6 +275,9 @@ func (r *flatResource) fromAPI(ctx context.Context, dst setter, a map[string]any
 			b, _ := a[f.key].(bool)
 			set(f.attr, types.BoolValue(b))
 		}
+	}
+	if r.notModule {
+		return
 	}
 	var ids types.List
 	diags.Append(dst.GetAttribute(ctx, path.Root("access_group_ids"), &ids)...)

@@ -83,6 +83,7 @@ func (p *lmProvider) Resources(context.Context) []func() resource.Resource {
 		func() resource.Resource { return &graphResource{overview: true} },
 		newPropertysource,
 		newEventsource,
+		newAccessGroup,
 	}
 }
 
