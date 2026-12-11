@@ -39,7 +39,7 @@ func (p *lmProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *p
 		"api_key":       schema.StringAttribute{Optional: true, Sensitive: true},
 		"bearer_token":  schema.StringAttribute{Optional: true, Sensitive: true, Description: "LogicMonitor API bearer token; used instead of api_id/api_key when set"},
 		"domain":        schema.StringAttribute{Optional: true},
-		"company":       schema.StringAttribute{Required: true},
+		"company":       schema.StringAttribute{Optional: true}, // or LM_COMPANY, checked in Configure
 		"bulk_resource": schema.BoolAttribute{Optional: true, Description: "true if going for bulk resource, default is false"},
 	}}
 }

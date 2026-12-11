@@ -47,7 +47,7 @@ func Provider() *schema.Provider {
 			},
 			"company": {
 				Type:        schema.TypeString,
-				Required:    true,
+				Optional:    true, // required, but may come from LM_COMPANY: Configure (internal/provider) errors without either
 				DefaultFunc: schema.EnvDefaultFunc("LM_COMPANY", nil),
 			},
 			"bulk_resource": {
